@@ -1,17 +1,28 @@
 import { useState, useCallback } from 'react';
+import { ENABLE_TALLERES_VISITAS } from '../config';
 import Papa from 'papaparse';
 import type { Cronograma, CronogramaTipo, CronogramasState } from '../types/cronograma';
 import { sheetUrls } from '../types/cronograma';
 
 export const useCronogramas = () => {
-    const [cronogramas, setCronogramas] = useState<CronogramasState>({
+    // Inicializar el estado incluyendo talleres/visitas sólo si la flag está activada
+    // Build initialState as a Record to satisfy TS and include optional keys when flag enabled
+    const baseState: Record<string, Cronograma[]> = {
         inicio: [],
         academico: [],
         civico: [],
-        vicerrectorado: [],
-        talleres: [],
-        visitas: []
-    });
+        vicerrectorado: []
+    };
+
+    if (ENABLE_TALLERES_VISITAS) {
+        // Talleres y Visitas fueron deshabilitados por defecto porque las hojas
+        // remotas tienen formatos/columnas inconsistentes que rompían el parsing.
+        // Si se necesita reactivar, establecer VITE_ENABLE_TALLERES_VISITAS=true en build.
+        baseState['talleres'] = [];
+        baseState['visitas'] = [];
+    }
+
+    const [cronogramas, setCronogramas] = useState<CronogramasState>(baseState as unknown as CronogramasState);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 

@@ -26,45 +26,16 @@ const EventosProximos = ({ eventos }: EventosProximosProps) => {
                     ) : (
                         <div className="eventos-grid">
                             {eventosDelTipo.map((evento, index) => (
-                                tipo === 'vicerrectorado' ? (
-                                    <div key={index} className="evento-card">
-                                        <h3 className="evento-titulo">{evento.titulo}</h3>
-                                        <div className="evento-fecha">{formatDate(evento.fecha)}</div>
-                                    </div>
-                                ) : tipo === 'talleres' ? (
-                                    <div key={index} className="evento-card">
-                                        <div className="evento-fecha">{formatDate(evento.fecha)}</div>
-                                        <h3 className="evento-titulo">{evento.titulo}</h3>
-                                        {evento.cursoResponsable && (
-                                            <div className="evento-curso">Curso: {evento.cursoResponsable}</div>
-                                        )}
-                                        {evento.descripcion && (
-                                            <p className="evento-descripcion">{evento.descripcion}</p>
-                                        )}
-                                    </div>
-                                ) : tipo === 'visitas' ? (
-                                    <div key={index} className="evento-card">
-                                        <div className="evento-fecha">{formatDate(evento.fecha)}</div>
-                                        <h3 className="evento-titulo">{evento.titulo}</h3>
-                                        {evento.cursoResponsable && (
-                                            <div className="evento-curso">Curso: {evento.cursoResponsable}</div>
-                                        )}
-                                        {evento.descripcion && (
-                                            <div className="evento-descripcion">{evento.descripcion}</div>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <div key={index} className="evento-card">
-                                        <div className="evento-fecha">{formatDate(evento.fecha)}</div>
-                                        <h3 className="evento-titulo">{evento.titulo}</h3>
-                                        {evento.descripcion && (
-                                            <p className="evento-descripcion">{evento.descripcion}</p>
-                                        )}
-                                        {evento.cursoResponsable && (
-                                            <div className="evento-curso">{evento.cursoResponsable}</div>
-                                        )}
-                                    </div>
-                                )
+                                <div key={index} className="evento-card">
+                                    <div className="evento-fecha">{formatDate(evento.fecha)}</div>
+                                    <h3 className="evento-titulo">{evento.titulo}</h3>
+                                    {evento.descripcion && (
+                                        <p className="evento-descripcion">{evento.descripcion}</p>
+                                    )}
+                                    {evento.cursoResponsable && (
+                                        <div className="evento-curso">{evento.cursoResponsable}</div>
+                                    )}
+                                </div>
                             ))}
                         </div>
                     )}
@@ -88,6 +59,8 @@ const getTipoLabel = (tipo: string) => {
         academico: { text: 'Cronograma Académico', icon: '📚' },
         civico: { text: 'Minuto Cívico', icon: '🏛️' },
         vicerrectorado: { text: 'Documentos Solicitados', icon: '📋' },
+        // Note: Talleres and Visitas may be hidden by feature flag in the app UI,
+        // but we keep their labels here so events (if loaded) can still be labeled properly.
         talleres: { text: 'Talleres a Padres', icon: '👨‍👩‍👧‍👦' },
         visitas: { text: 'Visitas Aúlicas', icon: '🏫' }
     };

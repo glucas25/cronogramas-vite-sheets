@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useState, useEffect, useMemo } from 'react';
 import type { CronogramaTipo, EventoProximo, Cronograma } from './types/cronograma';
 import { useCronogramas } from './hooks/useCronogramas';
+import { ENABLE_TALLERES_VISITAS } from './config';
 import Header from './components/Header';
 import EventosProximos from './components/EventosProximos';
 import './App.css';
@@ -35,13 +36,12 @@ const INSTITUCION = "Unidad Educativa Fiscal Juan León Mera";
 
 function exportarPDF(tab: CronogramaTipo, datos: Cronograma[]) {
   const doc = new jsPDF();
-  const titulos: Record<CronogramaTipo, string> = {
+  const titulos: Partial<Record<CronogramaTipo, string>> = {
     inicio: "Eventos Próximos",
     academico: "Cronograma Escolar",
     civico: "Momentos Cívicos",
     vicerrectorado: "Documentos Solicitados",
-    talleres: "Cronograma de Talleres Dirigido a Padres de Familia",
-    visitas: "Visitas Aúlicas"
+    ...(ENABLE_TALLERES_VISITAS ? { talleres: "Cronograma de Talleres Dirigido a Padres de Familia", visitas: "Visitas Aúlicas" } : {})
   };
 
   // Encabezado
@@ -51,7 +51,7 @@ function exportarPDF(tab: CronogramaTipo, datos: Cronograma[]) {
   const textWidth = doc.getTextWidth(INSTITUCION);
   doc.text(INSTITUCION, (pageWidth - textWidth) / 2, 15);
   doc.setFontSize(12);
-  doc.text(titulos[tab], 14, 25);
+  doc.text(titulos[tab] ?? String(tab), 14, 25);
 
   // Preparar columnas y filas
   const columnas = Object.keys(datos[0] || {}).filter(
@@ -86,7 +86,11 @@ function App() {
   useEffect(() => {
     // Cargar todos los cronogramas al iniciar la aplicación
     const loadAllData = async () => {
-      const tipos: CronogramaTipo[] = ['academico', 'civico', 'vicerrectorado', 'talleres', 'visitas'];
+      const tipos: CronogramaTipo[] = ['academico', 'civico', 'vicerrectorado'];
+      if (ENABLE_TALLERES_VISITAS) {
+        tipos.push('talleres');
+        tipos.push('visitas');
+      }
       await Promise.all(tipos.map(tipo => loadData(tipo)));
     };
     
@@ -119,9 +123,13 @@ function App() {
     }
   }, [currentTab, cronogramas]);
   
-  const eventosProximos = useMemo(() => {
+    const eventosProximos = useMemo(() => {
     const eventos: EventoProximo[] = [];
-    const tipos: CronogramaTipo[] = ['academico', 'civico', 'vicerrectorado', 'talleres', 'visitas'];
+    const tipos: CronogramaTipo[] = ['academico', 'civico', 'vicerrectorado'];
+    if (ENABLE_TALLERES_VISITAS) {
+      tipos.push('talleres');
+      tipos.push('visitas');
+    }
     const today = new Date();
     today.setHours(0, 0, 0, 0); // Normalizar la fecha actual
     
@@ -220,34 +228,7 @@ function App() {
               cursoResponsable
             });
           }
-        } else if (tipo === 'talleres') {
-          // Para talleres, incluir el curso
-          if (fecha >= today) {
-            const cursoResponsable = String(item['Curso'] || '');
-            eventosDelTipo.push({
-              tipo,
-              titulo,
-              fecha: String(item['Fecha'] || ''),
-              descripcion: item['Observaciones'] ? String(item['Observaciones']) : undefined,
-              cursoResponsable
-            });
-          }
-        } else if (tipo === 'visitas') {
-          // Para visitas, incluir curso, paralelo y docente
-          if (fecha >= today) {
-            const cursoResponsable = String(item['Curso'] || '');
-            const paralelo = String(item['Paralelo'] || '');
-            const docente = String(item['Docente'] || '');
-            const descripcion = `${paralelo} - ${docente}`;
-            
-            eventosDelTipo.push({
-              tipo,
-              titulo,
-              fecha: String(item['Fecha'] || ''),
-              descripcion,
-              cursoResponsable
-            });
-          }
+        // talleres and visitas functionality disabled — they are not processed here
         } else {
           // Para otros tipos de eventos, mostrar todos
           eventosDelTipo.push({
@@ -413,52 +394,7 @@ function App() {
                     }
                   }
                 }
-                // Para talleres: resaltar la fila de la semana actual o próxima
-                if (currentTab === 'talleres' && row['Fecha']) {
-                  const fechaStr = String(row['Fecha']);
-                  const range = extractDateRange(fechaStr);
-                  let fechaTaller: Date | null = null;
-                  if (range) {
-                    fechaTaller = range.start;
-                  } else {
-                    // Intentar parsear como fecha simple
-                    const date = new Date(fechaStr);
-                    if (!isNaN(date.getTime())) {
-                      fechaTaller = date;
-                    }
-                  }
-                  if (fechaTaller) {
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    // Resaltar talleres de esta semana o próximos
-                    if (fechaTaller >= today) {
-                      isCurrentWeek = true;
-                    }
-                  }
-                }
-                // Para visitas: resaltar la fila de la semana actual o próxima
-                if (currentTab === 'visitas' && row['Fecha']) {
-                  const fechaStr = String(row['Fecha']);
-                  const range = extractDateRange(fechaStr);
-                  let fechaVisita: Date | null = null;
-                  if (range) {
-                    fechaVisita = range.start;
-                  } else {
-                    // Intentar parsear como fecha simple
-                    const date = new Date(fechaStr);
-                    if (!isNaN(date.getTime())) {
-                      fechaVisita = date;
-                    }
-                  }
-                  if (fechaVisita) {
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    // Resaltar visitas de esta semana o próximas
-                    if (fechaVisita >= today) {
-                      isCurrentWeek = true;
-                    }
-                  }
-                }
+                // talleres and visitas highlighting removed
                 return (
                   <tr key={index} className={isCurrentWeek ? 'current-week' : ''}>
                     {Object.entries(row)

@@ -1,4 +1,5 @@
 import type { CronogramaTipo } from '../types/cronograma';
+import { ENABLE_TALLERES_VISITAS } from '../config';
 
 interface TabSelectorProps {
     currentTab: CronogramaTipo;
@@ -10,10 +11,14 @@ const TabSelector = ({ currentTab, onTabChange }: TabSelectorProps) => {
         { id: 'inicio', label: 'Eventos Próximos', icon: '📅' },
         { id: 'academico', label: 'Cronograma', icon: '📚' },
         { id: 'civico', label: 'Momentos Cívicos', icon: '🏛️' },
-        { id: 'vicerrectorado', label: 'Documentos', icon: '📋' },
-        { id: 'talleres', label: 'Talleres a Padres', icon: '👨‍👩‍👧‍👦' },
-        { id: 'visitas', label: 'Visitas Aúlicas', icon: '🏫' }
+        { id: 'vicerrectorado', label: 'Documentos', icon: '📋' }
     ];
+
+    // Añadir pestañas opcionales si la feature flag está activada
+    if (ENABLE_TALLERES_VISITAS) {
+        tabs.push({ id: 'talleres', label: 'Talleres a Padres', icon: '👨‍👩‍👧‍👦' });
+        tabs.push({ id: 'visitas', label: 'Visitas Aúlicas', icon: '🏫' });
+    }
 
     return (
         <nav className="tab-navigation">
