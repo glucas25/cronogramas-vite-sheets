@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useState, useEffect, useMemo } from 'react';
 import type { CronogramaTipo, EventoProximo, Cronograma } from './types/cronograma';
 import { useCronogramas } from './hooks/useCronogramas';
-import { ENABLE_TALLERES_VISITAS } from './config';
+import { ENABLE_TALLERES_VISITAS, INSTITUTION_NAME } from './config';
 import Header from './components/Header';
 import EventosProximos from './components/EventosProximos';
 import './App.css';
@@ -32,8 +32,6 @@ const parseSpanishDate = (fechaStr: string): Date => {
   return new Date(fechaStr);
 };
 
-const INSTITUCION = "Unidad Educativa Fiscal Juan León Mera";
-
 function exportarPDF(tab: CronogramaTipo, datos: Cronograma[]) {
   const doc = new jsPDF();
   const titulos: Partial<Record<CronogramaTipo, string>> = {
@@ -48,8 +46,8 @@ function exportarPDF(tab: CronogramaTipo, datos: Cronograma[]) {
   doc.setFontSize(16);
   // Centrar el nombre de la institución
   const pageWidth = doc.internal.pageSize.getWidth();
-  const textWidth = doc.getTextWidth(INSTITUCION);
-  doc.text(INSTITUCION, (pageWidth - textWidth) / 2, 15);
+  const textWidth = doc.getTextWidth(INSTITUTION_NAME);
+  doc.text(INSTITUTION_NAME, (pageWidth - textWidth) / 2, 15);
   doc.setFontSize(12);
   doc.text(titulos[tab] ?? String(tab), 14, 25);
 
@@ -78,7 +76,7 @@ function exportarPDF(tab: CronogramaTipo, datos: Cronograma[]) {
 
 function App() {
   const [currentTab, setCurrentTab] = useState<CronogramaTipo>('inicio');
-  const { cronogramas, loading, error, loadData } = useCronogramas();
+  const { cronogramas, loading, error, usingMockData, loadData } = useCronogramas();
 
   // LOG TEMPORAL para depuración de columnas de Vicerrectorado
   console.log('Vicerrectorado:', cronogramas['vicerrectorado']);
@@ -415,6 +413,11 @@ function App() {
   return (
     <div className="container">
       <Header currentTab={currentTab} onTabChange={handleTabChange} />
+      {usingMockData && (
+        <div className="demo-notice" role="status">
+          Algunas secciones muestran datos de demostración. Configura sus URL en el archivo `.env.local` para cargar tus propios cronogramas.
+        </div>
+      )}
       <div className="content">{renderContent()}</div>
     </div>
   );

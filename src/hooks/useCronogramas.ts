@@ -3,6 +3,7 @@ import { ENABLE_TALLERES_VISITAS } from '../config';
 import Papa from 'papaparse';
 import type { Cronograma, CronogramaTipo, CronogramasState } from '../types/cronograma';
 import { sheetUrls } from '../types/cronograma';
+import { mockCronogramas } from '../data/mockCronogramas';
 
 export const useCronogramas = () => {
     // Inicializar el estado incluyendo talleres/visitas sólo si la flag está activada
@@ -25,12 +26,21 @@ export const useCronogramas = () => {
     const [cronogramas, setCronogramas] = useState<CronogramasState>(baseState as unknown as CronogramasState);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const activeTypes: CronogramaTipo[] = ['academico', 'civico', 'vicerrectorado'];
+    if (ENABLE_TALLERES_VISITAS) {
+        activeTypes.push('talleres', 'visitas');
+    }
+    const usingMockData = activeTypes.some(tipo => !sheetUrls[tipo]?.trim());
 
     const loadData = useCallback(async (tipo: CronogramaTipo) => {
         const url = sheetUrls[tipo]?.trim();
         
         if (!url) {
-            setError('URL no configurada para este cronograma.');
+            setCronogramas(prev => ({
+                ...prev,
+                [tipo]: mockCronogramas[tipo] ?? []
+            }));
+            setError(null);
             return;
         }
 
@@ -97,6 +107,7 @@ export const useCronogramas = () => {
         cronogramas,
         loading,
         error,
+        usingMockData,
         loadData
     };
 };
