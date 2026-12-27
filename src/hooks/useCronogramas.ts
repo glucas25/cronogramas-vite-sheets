@@ -27,7 +27,7 @@ export const useCronogramas = () => {
     const [error, setError] = useState<string | null>(null);
 
     const loadData = useCallback(async (tipo: CronogramaTipo) => {
-        const url = sheetUrls[tipo];
+        const url = sheetUrls[tipo]?.trim();
         
         if (!url) {
             setError('URL no configurada para este cronograma.');

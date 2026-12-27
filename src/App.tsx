@@ -399,7 +399,7 @@ function App() {
                   <tr key={index} className={isCurrentWeek ? 'current-week' : ''}>
                     {Object.entries(row)
                       .filter(([key]) => !key.toUpperCase().includes('CURRENT') && !key.toUpperCase().includes('UPCOMING'))
-                      .map(([_, value], cellIndex) => (
+                        .map(([, value], cellIndex) => (
                         <td key={cellIndex}>{value !== null ? String(value) : ''}</td>
                       ))}
                   </tr>
