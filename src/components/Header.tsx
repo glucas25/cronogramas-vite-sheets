@@ -1,4 +1,5 @@
 import type { CronogramaTipo } from '../types/cronograma';
+import { INSTITUTION_NAME } from '../config';
 import TabSelector from './TabSelector';
 
 interface HeaderProps {
@@ -14,7 +15,7 @@ const Header = ({ currentTab, onTabChange }: HeaderProps) => {
                     <img src="/img/logoJLM.jpg" alt="Logo JLM" className="logo-jlm" />
                 </div>
                 <div className="header-text">
-                    <h1>Unidad Educativa Fiscal Juan León Mera</h1>
+                    <h1>{INSTITUTION_NAME}</h1>
                     <p>Sistema integral de gestión y visualización de cronogramas</p>
                 </div>
             </div>

@@ -33,7 +33,17 @@ Aplicación web para consultar los cronogramas académico y cívico, los documen
 
    `VITE_SHEET_URL_TALLERES` y `VITE_SHEET_URL_VISITAS` son opcionales. Para habilitar esas secciones, asigna sus URL y establece `VITE_ENABLE_TALLERES_VISITAS=true`; la opción está desactivada por defecto.
 
-4. Inicia el servidor local:
+   Si una sección activa no tiene URL configurada, la aplicación muestra datos de demostración para esa sección y avisa en pantalla. Estos datos son ejemplos locales y no representan información institucional real.
+
+4. Opcionalmente, cambia el nombre que aparece en el encabezado y en los PDF editando `src/config/institution.json`:
+
+   ```json
+   {
+     "name": "Nombre de la institución educativa"
+   }
+   ```
+
+5. Inicia el servidor local:
 
    ```bash
    npm run dev
