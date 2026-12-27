@@ -76,7 +76,7 @@ const formatDate = (fecha: string) => {
             month: 'long',
             day: 'numeric'
         }).format(date);
-    } catch (e) {
+    } catch {
         return fecha;
     }
 };
